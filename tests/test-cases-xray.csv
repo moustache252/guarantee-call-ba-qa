@@ -1,0 +1,73 @@
+TCID,Summary,Test Type,Priority,Labels,Requirement,Precondition,Action,Data,Expected Result
+TC-01,Create a draft call for a defaulted loan,Manual,High,guarantee-call BR-01 BR-02,US-01,"Agreement GA-2024-001 (Bank A, rate 50 %, cap 250000.00, inclusion 2024-01-01 to 2025-12-31). Loan 102 is in default, outstanding at default 42500.00, no call yet.",Log in as an intermediary user of Bank A,user: ana,The page 'My calls' opens
+TC-01,,,,,,,Click 'New guarantee call' and search for the loan,loan: 102,"The loan is found with agreement GA-2024-001, status 'In default', its default date and outstanding amount 42500.00"
+TC-01,,,,,,,Enter the claimed loss and save,claimed loss: 42500.00,The call is saved with status Draft and requested amount 21250.00
+TC-01,,,,,,,Open the history of the call,,"One line: creation, by ana, today"
+TC-02,A loan of another intermediary cannot be called,Manual,High,guarantee-call BR-01,US-01,"Agreement GA-2024-002 (Bank B, rate 80 %, cap 100000.00, inclusion 2024-07-01 to 2025-06-30). Loan 201 belongs to Bank B.",Log in as an intermediary user of Bank A and search for a loan of Bank B,"user: ana, loan: 201",No result. Message: the loan is not covered by an agreement of your bank
+TC-02,,,,,,,Open the creation form directly by its address,address of the form with loan 201,Access denied
+TC-02,,,,,,,Open 'My calls',,No draft was created for loan 201
+TC-03,A loan that is not in default cannot be called,Manual,High,guarantee-call BR-02,US-01,Loan 103 is performing. Loan 203 is repaid.,Log in as the intermediary user of the loan and open the performing loan,loan: 103,The loan is shown. No action to create a call. Message: 'Only loans in default can be called'
+TC-03,,,,,,,Open the repaid loan,loan: 203,Same result
+TC-04,Inclusion period: limits of the signature date,Manual,High,guarantee-call BR-03,US-01,"Agreement GA-2024-002 (Bank B, rate 80 %, cap 100000.00, inclusion 2024-07-01 to 2025-06-30). Four defaulted test loans with the signature dates listed in the steps.",Create a call for a loan signed the day before the inclusion period starts,signature date: 2024-06-30,Refused. The message shows the inclusion period
+TC-04,,,,,,,Create a call for a loan signed on the first day of the period,signature date: 2024-07-01,"Accepted, status Draft"
+TC-04,,,,,,,Create a call for a loan signed on the last day of the period,signature date: 2025-06-30,"Accepted, status Draft"
+TC-04,,,,,,,Create a call for a loan signed the day after the period ends,signature date: 2025-07-01,Refused. The message shows the inclusion period
+TC-05,Claimed loss: limits and invalid values,Manual,High,guarantee-call BR-05,US-02,"Loan 101 is in default, outstanding at default 80000.00, no call yet.",Enter a claimed loss equal to the outstanding amount,80000.00,Accepted
+TC-05,,,,,,,Enter one cent more than the outstanding amount,80000.01,"Refused. The message shows the maximum, 80000.00"
+TC-05,,,,,,,Enter zero,0,Refused. Nothing is saved
+TC-05,,,,,,,Enter a negative amount,-500.00,Refused. Nothing is saved
+TC-05,,,,,,,Enter text,abc,Refused. Nothing is saved
+TC-06,Requested amount is calculated with the rate of the agreement,Manual,High,guarantee-call BR-06,US-02,"Agreement GA-2024-001 (Bank A, rate 50 %, cap 250000.00, inclusion 2024-01-01 to 2025-12-31). Agreement GA-2024-002 (Bank B, rate 80 %, cap 100000.00, inclusion 2024-07-01 to 2025-06-30). Defaulted loans available under both agreements.","Under the 50 % agreement, enter a claimed loss",80000.00,Requested amount: 40000.00
+TC-06,,,,,,,"Under the 80 % agreement, enter a claimed loss",70000.00,Requested amount: 56000.00
+TC-06,,,,,,,"Under the 50 % agreement, enter a claimed loss with cents",55000.10,Requested amount: 27500.05
+TC-06,,,,,,,"Under the 50 % agreement, enter an amount whose half ends on half a cent",33333.33,Requested amount: 16666.67 (rounded half up)
+TC-06,,,,,,,Try to type in the requested amount field,,The field cannot be edited
+TC-07,Submit a draft call with its evidence,Manual,High,guarantee-call BR-04,US-03,A draft call created by ana. The call deadline of its agreement is in the future.,Open the draft and attach the evidence of default,file: default-notice.pdf,The document is listed on the call
+TC-07,,,,,,,Click 'Submit',,Status Submitted. Submission date is today
+TC-07,,,,,,,Try to change the claimed loss,,The call is read-only
+TC-07,,,,,,,Open the history,,"A second line: Draft to Submitted, by ana, today"
+TC-08,A call without evidence cannot be submitted,Manual,Medium,guarantee-call,US-03,A draft call with no document attached.,Open the draft and click 'Submit',,Refused. The message names the missing document. Status stays Draft
+TC-09,Call deadline: last day and day after,Manual,High,guarantee-call BR-04,US-03,"Two test agreements: one with its call deadline today, one with its call deadline yesterday. A complete draft call under each.",Submit the draft under the agreement whose deadline is today,call deadline: today,"Accepted, status Submitted"
+TC-09,,,,,,,Submit the draft under the agreement whose deadline was yesterday,call deadline: yesterday,Refused. The message shows the deadline. Status stays Draft
+TC-10,Only one active call per loan,Manual,High,guarantee-call BR-08,US-03,Loan 105 has an approved call. Loan 104 has one rejected call and no other.,Create a second call for the loan that already has an active call,loan: 105,"Refused, with a link to the existing call"
+TC-10,,,,,,,Create a new call for the loan whose only call was rejected,loan: 104,"Accepted, status Draft"
+TC-11,Review queue and start of a review,Manual,High,guarantee-call BR-11,US-04,At least three submitted calls with different submission dates.,Log in as an operations officer and open the review queue,user: clara,"The submitted calls are listed oldest first, with intermediary, agreement, requested amount and submission date"
+TC-11,,,,,,,Start the review of the first call,,Status Under review. Reviewer: clara. The call leaves the queue
+TC-11,,,,,,,Log in as an intermediary user and open the address of the review queue,user: ana,Access denied
+TC-12,Review screen shows what the reviewer needs,Manual,Medium,guarantee-call,US-04,A call under review under agreement GA-2024-001.,Open the call as its reviewer,user: clara,"Loan: reference, signature date, default date, outstanding amount. Agreement: rate, cap, capacity left, call deadline. Call: claimed loss, requested amount"
+TC-12,,,,,,,Open the attached evidence,,The document opens
+TC-13,Approve a call reviewed by a colleague,Manual,High,guarantee-call BR-07 BR-09,US-05,"A call under review, reviewed by clara, requested amount 21250.00. The agreement has enough capacity left.",Log in as an approver and open the call,user: eva,Actions 'Approve' and 'Reject' are available. Approved amount is pre-filled with 21250.00
+TC-13,,,,,,,Click 'Approve',,"Status Approved. Approved amount 21250.00. Decided by eva, today"
+TC-13,,,,,,,Open the history,,"A new line: Under review to Approved, by eva, today"
+TC-14,Four-eyes rule: the reviewer cannot decide,Manual,High,guarantee-call BR-09,US-05,"A call under review, reviewed by farid, who has the approver role.",Log in as the approver who reviewed the call and open it,user: farid,No approve or reject action. Message: a different person must decide
+TC-14,,,,,,,Log in as another approver and open the same call,user: eva,Approve and reject are available
+TC-14,,,,,,,Log in as an operations officer without the approver role and open the call,user: david,No approve or reject action
+TC-15,Cap of the agreement: limits of the approved amount,Manual,High,guarantee-call BR-07,US-05,"Agreement GA-2024-001: cap 250000.00, already approved 201250.00, capacity left 48750.00. A call under review requesting 70000.00.","As an approver who did not review the call, approve the full requested amount",approved amount: 70000.00,"Refused. The message shows the capacity left, 48750.00"
+TC-15,,,,,,,Approve one cent more than the capacity left,approved amount: 48750.01,Refused
+TC-15,,,,,,,Approve exactly the capacity left,approved amount: 48750.00,Accepted. Status Approved. Capacity left on the agreement: 0.00
+TC-15,,,,,,,Open another call under review of the same agreement and try to approve any amount,approved amount: 0.01,Refused. Capacity left 0.00
+TC-16,A rejection needs a reason,Manual,High,guarantee-call BR-12,US-05,"A call under review, not reviewed by the approver who logs in.",Click 'Reject' and confirm without a reason,reason: (empty),Refused. Status stays Under review
+TC-16,,,,,,,Enter a reason of 9 characters and confirm,reason: 'Too late.',Refused
+TC-16,,,,,,,Enter a reason of 10 characters or more and confirm,reason: 'Evidence of default is missing',"Status Rejected. Decided by the approver, today"
+TC-16,,,,,,,Log in as the intermediary user and open the call,user: ana,The reason for the rejection is shown
+TC-17,Record the payment of an approved call,Manual,High,guarantee-call BR-10,US-06,"An approved call, approved amount 21250.00.","Log in as an operations officer, open the call and click 'Record payment'",user: clara,The amount is pre-filled with 21250.00 and cannot be edited
+TC-17,,,,,,,Enter the value date and confirm,value date: today,Status Paid. The payment is shown on the call with its amount and value date
+TC-17,,,,,,,Open the history,,"A new line: Approved to Paid, by clara, today"
+TC-18,"No payment outside the approved status, no second payment",Manual,High,guarantee-call BR-10,US-06,"One call in each status: Draft, Submitted, Under review, Rejected, Paid.","As an operations officer, open the calls that are draft, submitted, under review and rejected",,None has the action 'Record payment'
+TC-18,,,,,,,Open the paid call,,No action to record a second payment or to change the first
+TC-19,Forbidden status changes are refused,Manual,High,guarantee-call BR-11,US-04,"One call in each status. The tester sends the status change through the address or the request of the action, not only through the screen.",Try to approve a draft call,,Refused. Status and history unchanged
+TC-19,,,,,,,Try to submit a rejected call again,,Refused. Status and history unchanged
+TC-19,,,,,,,Try to edit the claimed loss of a paid call,,Refused. Amounts unchanged
+TC-20,An intermediary user sees only the calls of their bank,Manual,High,guarantee-call BR-01,US-07,Calls exist for Bank A and for Bank B.,Log in as a user of Bank A and open 'My calls',user: ana,"Only calls of Bank A, with status, requested amount, approved amount and last change"
+TC-20,,,,,,,Open the address of a call of Bank B,call of Bank B,Access denied
+TC-20,,,,,,,Open the history of a call of Bank A,,"Every status change with date and author, oldest first"
+TC-21,Follow a call on a phone,Manual,Medium,guarantee-call,US-07,"A phone or a browser window 390 pixels wide. Bank A has at least five calls, one of them rejected.",Log in as a user of Bank A and open 'My calls',screen width: 390 px,The list is readable without scrolling sideways. Status and requested amount are visible for each call
+TC-21,,,,,,,Open a call,,"Status, amounts and history are readable without scrolling sideways"
+TC-21,,,,,,,Open the rejected call,,The reason for the rejection is shown in full
+TC-21,,,,,,,Turn the phone to landscape,,The page adapts. Nothing is cut
+TC-22,Report on the use of each agreement,Manual,Medium,guarantee-call BR-07,US-08,"The sample data of sql/02_test_data.sql, after the three seeded defects are corrected. One more agreement with no call.",Log in as an operations manager and open the report,,"One line per agreement: cap, approved total, paid total, capacity left, percentage used"
+TC-22,,,,,,,Compare each line with the result of the query RPT-01,sql/03_validation_queries.sql,Same figures
+TC-22,,,,,,,Check the agreement with no call,,"Approved 0.00, capacity left equal to the cap, 0.0 % used"
+TC-22,,,,,,,Export the report,format: CSV,The file has the same lines and figures as the screen
+TC-23,Data checks after the test cycle,Manual,High,guarantee-call all-rules,US-04,The test cycle is finished. Read access to the test database.,Run the fourteen checks of the validation file on the test database,"sql/03_validation_queries.sql, CHK-01 to CHK-14",Every check returns no row
+TC-23,,,,,,,"For each check that returns rows, open a defect with the rows as evidence",,"One defect per broken rule, linked to the rule and to the test that created the data"
